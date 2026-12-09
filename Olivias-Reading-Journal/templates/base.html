@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Olivias Reading Journal{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script defer src="{{ url_for('static', filename='journal.js') }}"></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    {% if guest %}<span class="brand">Olivias Reading Journal <span aria-hidden="true">❧</span></span>
+    {% else %}
+    <a class="brand" href="{{ url_for('home') }}">Olivias Reading Journal <span aria-hidden="true">❧</span></a>
+    <nav aria-label="Hauptnavigation">
+      {% for endpoint, label in [('home','Startseite'),('shelf','Mein Bücherregal'),('wishlist','Merkliste'),('stats','Lesestatistik')] %}
+        <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    {% endif %}
+  </div>
+</header>
+<main class="wrap">
+  {% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+{% include "dialog.html" %}
+</body>
+</html>

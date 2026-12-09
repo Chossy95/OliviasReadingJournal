@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "components.html" import card, image, year_picker with context %}
+{% block title %}Startseite · Olivias Reading Journal{% endblock %}
+{% block content %}
+<div class="journal-hero">
+  <h1>Olivias Reading Journal</h1>
+  <form class="searchbar" method="get" action="{{ url_for('search') }}">
+    <label class="search-field">
+      <span class="search-icon" aria-hidden="true"></span>
+      <input type="search" name="q" aria-label="Titel, Autor oder ISBN" placeholder="Titel, Autor oder ISBN" maxlength="200" required>
+    </label>
+    <button>Buch suchen</button>
+  </form>
+{% if manual_url %}<p class="manual-entry"><a class="inline" href="{{ manual_url }}">Buch manuell anlegen</a></p>{% endif %}
+</div>
+<section class="reading" aria-label="Lese ich gerade">
+  {% for book in reading %}
+  <article class="panel reading-card">
+    {{ image(book) }}
+    <div class="reading-info">
+      <p class="badge">Lese ich gerade</p>
+      <h2>{{ book.title }}</h2><p class="reading-author">{{ book.authors or '' }}</p>
+      {% if book.percent is not none %}
+        <div class="progress-label"><progress value="{{ book.percent }}" max="100" aria-label="Lesefortschritt"></progress><span>{{ book.percent }} %</span></div>
+      {% else %}<p>Seite {{ book.current_page }}</p>{% endif %}
+    </div>
+    <details class="progress-control">
+      <summary>Fortschritt ändern</summary>
+      <form method="post" class="progress-form" action="{{ url_for('progress', book_pk=book.id) }}">
+        <input type="hidden" name="csrf" value="{{ csrf() }}">
+        <label>Aktuelle Seite <input type="number" name="current_page" min="0" max="{{ book.pages or 999999 }}" value="{{ book.current_page }}" required></label>
+        <button>Fortschritt speichern</button>
+        <button type="submit" class="quiet" name="finish" value="yes">Als gelesen markieren</button>
+      </form>
+    </details>
+  </article>
+  {% else %}
+  <article class="panel reading-card reading-empty">
+    <span class="cover cover-outline" aria-hidden="true">❧</span>
+    <div class="reading-info">
+      <p class="badge">Lese ich gerade</p>
+      <h2>Dein nächstes Buch wartet</h2>
+      <p>Setze ein Buch auf „Lese ich“, um hier deinen Fortschritt zu sehen.</p>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+<section id="meine-buecher" class="home-shelf">
+  <h2>Mein Bücherregal</h2>
+  <nav class="shelf-filters" aria-label="Nach Lesestatus filtern">
+    {% for status, label in [('Merkliste', 'Merkliste'), ('', 'Alle'), ('Lese ich', 'Lese ich'), ('Gelesen', 'Gelesen'), ('Lieblingsbücher', 'Lieblingsbücher')] %}
+      <a href="{{ url_for('home', status=status or none, jahr=year, _anchor='meine-buecher') }}"
+         {% if shelf_filter == status %}aria-current="true"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+  {% if books %}
+    <div class="gallery home-gallery">{% for book in books %}{{ card(book, owner=true) }}{% endfor %}</div>
+  {% else %}
+    <div class="empty-shelf">
+      <div class="empty-bindings" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <p>{{ 'Hier gibt es noch keine Bücher.' if shelf_filter else 'Dein Regal wartet auf dein erstes Buch.' }}</p>
+    </div>
+  {% endif %}
+</section>
+<section class="yearly" aria-label="Dein Lesejahr">
+  {{ year_picker(year, years, count, shelf_filter) }}
+  <a class="inline" href="{{ url_for('stats', jahr=year) }}">Zur Lesestatistik</a>
+</section>
+{% endblock %}

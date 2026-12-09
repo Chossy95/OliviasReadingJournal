@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% from "components.html" import card with context %}
+{% block title %}Merkliste · Olivias Reading Journal{% endblock %}
+{% block content %}
+<h1>Merkliste</h1>
+{% if not books %}<p class="panel empty">Auf deiner Merkliste stehen noch keine Bücher.</p>{% endif %}
+<div class="gallery">{% for book in books %}{{ card(book, owner=true, move=true) }}{% endfor %}</div>
+{% endblock %}

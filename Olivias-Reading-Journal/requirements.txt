@@ -1,0 +1,8 @@
+Flask>=3.1,<4
+Flask-SQLAlchemy>=3.1,<4
+psycopg[binary]>=3.2,<4
+requests>=2.32,<3
+gunicorn>=23,<27
+python-dotenv>=1,<2
+tzdata>=2025.2
+langdetect>=1.0.9,<2

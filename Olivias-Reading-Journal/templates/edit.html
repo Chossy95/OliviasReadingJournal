@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ "Buch anlegen" if creating else "Buch bearbeiten" }} · Olivias Reading Journal{% endblock %}
+{% block content %}
+<h1>{{ "Buch manuell anlegen" if creating else "Buch bearbeiten" }}</h1>
+{% set entry = values if values is not none else book %}
+<form class="panel edit-form" method="post">
+  <input type="hidden" name="csrf" value="{{ csrf() }}">
+  <div class="two">
+    <label>Titel <input name="title" value="{{ entry.title }}" required></label>
+    <label>Autor:innen <input name="authors" value="{{ entry.authors or '' }}"></label>
+    <label>Seitenzahl <input name="pages" type="number" min="1" max="999999" value="{{ entry.pages or '' }}"></label>
+    <label>Genres (durch Komma trennen) <input name="genre" value="{{ entry.genre or '' }}"></label>
+    <label>Lesestatus <select name="status">{% for status in statuses %}<option {% if entry.status == status %}selected{% endif %}>{{ status }}</option>{% endfor %}</select></label>
+    <label>Abschlussdatum (für „Gelesen“) <input type="date" name="finished_on" value="{{ entry.finished_on or '' }}"></label>
+    <label>ISBN <input name="isbn" value="{{ entry.isbn or '' }}" maxlength="30"></label>
+    <label>Tags <input name="tags" value="{{ entry.tags or '' }}"></label>
+  </div>
+  <label>Cover-Adresse (HTTPS) <input name="cover" type="url" value="{{ entry.cover or '' }}"></label>
+  <fieldset class="rating-fieldset">
+    <legend>Bewertung</legend>
+    <div class="leaf-choices">
+      {% for amount in range(5, 0, -1) %}
+        <input type="radio" name="rating" value="{{ amount }}" id="rating-{{ amount }}" {% if entry.rating|string == amount|string %}checked{% endif %}>
+        <label for="rating-{{ amount }}" aria-label="{{ amount }} von 5 Blättern"><span class="leaf" aria-hidden="true"></span><span class="visually-hidden">{{ amount }} von 5 Blättern</span></label>
+      {% endfor %}
+    </div>
+    <label class="unrated"><input type="radio" name="rating" value="" {% if not entry.rating %}checked{% endif %}> Ohne Bewertung</label>
+  </fieldset>
+  <label class="favorite-choice"><input type="checkbox" name="favorite" value="yes" {% if (values is not none and entry.favorite == 'yes') or (values is none and book.favorite) %}checked{% endif %}> Als Lieblingsbuch markieren</label>
+  <label>Klappentext <textarea name="description" rows="5">{{ entry.description or '' }}</textarea></label>
+  <label>Notizen <textarea name="notes" rows="5">{{ entry.notes or '' }}</textarea></label>
+  <button>{{ "Buch speichern" if creating else "Änderungen speichern" }}</button>
+</form>
+{% if not creating %}
+<form class="panel share" method="post" action="{{ url_for('refresh_metadata', book_pk=book.id) }}">
+  <input type="hidden" name="csrf" value="{{ csrf() }}">
+  <button class="quiet">Metadaten und deutschen Klappentext abrufen</button>
+</form>
+<details class="delete panel">
+  <summary>Buch entfernen</summary>
+  <form method="post" action="{{ url_for('delete', book_pk=book.id) }}">
+    <input type="hidden" name="csrf" value="{{ csrf() }}">
+    <p>Dadurch wird der Eintrag mit deinen Notizen gelöscht.</p>
+    <button class="quiet">Buch und Notizen löschen</button>
+  </form>
+</details>
+{% endif %}
+{% endblock %}

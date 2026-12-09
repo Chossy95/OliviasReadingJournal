@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: olivias-reading-journal
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: flask --app app init-db && gunicorn app:app
+    healthCheckPath: /
+    envVars:
+      - key: ROSENLOG_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: ROSENLOG_HTTPS
+        value: "1"

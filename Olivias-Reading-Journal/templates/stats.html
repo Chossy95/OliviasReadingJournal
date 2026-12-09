@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "components.html" import card, chart, year_picker with context %}
+{% block title %}Lesestatistik · Olivias Reading Journal{% endblock %}
+{% block content %}
+<h1>Lesestatistik</h1>
+{{ year_picker(year, years) }}
+<div class="two">
+  <section class="panel metric">
+    <h2>Gelesene Bücher</h2><strong>{{ books|length }}</strong>
+    {% if books %}
+      <button type="button" class="quiet" data-toggle-details aria-expanded="false" aria-controls="year-books">Details anzeigen</button>
+    {% endif %}
+  </section>
+  <section class="panel metric">
+    <h2>Gelesene Seiten</h2><strong>{{ "{:,}".format(pages).replace(",", ".") }}</strong>
+    {% if missing %}<p>Bei {{ missing }} {{ 'Buch fehlt' if missing == 1 else 'Büchern fehlt' }} die Seitenzahl.</p>{% endif %}
+  </section>
+</div>
+<section id="year-books" hidden>
+  <h2>Gelesen in {{ year }}</h2>
+  <div class="gallery">{% for book in books %}{{ card(book) }}{% endfor %}</div>
+</section>
+<div class="two">{{ chart('Top 10 Autor:innen', authors) }}{{ chart('Genres', genres) }}</div>
+{% endblock %}

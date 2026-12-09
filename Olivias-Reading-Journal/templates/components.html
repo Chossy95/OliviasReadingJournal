@@ -1,0 +1,63 @@
+{% macro image(book) %}
+  {% if book.cover %}
+    <img class="cover" src="{{ book.cover }}" alt="" loading="lazy" referrerpolicy="no-referrer" data-cover-image>
+    <span class="cover fallback" hidden>{{ book.title }}</span>
+  {% else %}
+    <span class="cover fallback">{{ book.title }}</span>
+  {% endif %}
+{% endmacro %}
+
+{% macro button(book, spine=false, shade=0) %}
+  <button type="button" class="book-button {{ 'spine spine-' ~ shade if spine else '' }}"
+          aria-label="Details zu {{ book.title }}" data-book
+          data-title="{{ book.title }}" data-author="{{ book.authors or '' }}"
+          data-cover="{{ book.cover or '' }}" data-description="{{ german_description(book.description) or ('Die deutsche Übersetzung ist noch nicht verfügbar.' if book.description else '') }}">
+    {% if spine %}<span>{{ book.title }}</span>{% else %}{{ image(book) }}{% endif %}
+  </button>
+{% endmacro %}
+
+{% macro card(book, owner=false, move=false) %}
+  <article class="card">
+    {{ button(book) }}
+    <h3>{{ book.title }}</h3>
+    {% if owner %}
+      <p class="sub">{{ book.status }}{% if book.favorite %} · <span class="favorite-label">♥ Lieblingsbuch</span>{% endif %}</p>
+      {% if book.rating %}<div class="leaf-rating" role="img" aria-label="{{ book.rating }} von 5 Blättern">
+        {% for index in range(1,6) %}<span class="leaf{{ ' filled' if index <= book.rating else '' }}" aria-hidden="true"></span>{% endfor %}
+      </div>{% endif %}
+      <a class="inline" href="{{ url_for('edit', book_pk=book.id) }}">Bearbeiten</a>
+    {% endif %}
+    {% if move %}
+      <form method="post" action="{{ url_for('move_to_shelf', book_pk=book.id) }}">
+        <input type="hidden" name="csrf" value="{{ csrf() }}"><button class="quiet">Ins Regal</button>
+      </form>
+    {% endif %}
+  </article>
+{% endmacro %}
+
+{% macro year_picker(year, years, count=none, shelf_filter="") %}
+  <form method="get" class="years">
+    {% if shelf_filter %}<input type="hidden" name="status" value="{{ shelf_filter }}">{% endif %}
+    <label for="jahr">Jahr</label>
+    <select name="jahr" id="jahr">
+      {% for value in years %}<option {% if value == year %}selected{% endif %}>{{ value }}</option>{% endfor %}
+    </select>
+    <button class="quiet" type="submit">Anzeigen</button>
+    {% if count is not none %}<strong>{{ count }} {{ 'gelesenes Buch' if count == 1 else 'gelesene Bücher' }}</strong>{% endif %}
+  </form>
+{% endmacro %}
+
+{% macro chart(title, entries) %}
+  <section class="panel chart">
+    <h2>{{ title }}</h2>
+    {% if entries %}
+      <ol>
+      {% for label, amount in entries %}
+        <li><div><span>{{ label }}</span><strong>{{ amount }}</strong></div>
+          <meter min="0" max="{{ entries[0][1] }}" value="{{ amount }}" aria-label="{{ label }}"></meter>
+        </li>
+      {% endfor %}
+      </ol>
+    {% else %}<p>Für dieses Jahr gibt es noch keine Einträge.</p>{% endif %}
+  </section>
+{% endmacro %}

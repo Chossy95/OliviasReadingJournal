@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "components.html" import button with context %}
+{% block title %}Mein Bücherregal · Olivias Reading Journal{% endblock %}
+{% block content %}
+<div class="shelf-page">
+<div class="walnut-case">
+<div class="shelf-crown">
+<h1>Mein Bücherregal</h1>
+<form method="get" class="years shelf-filters-form">
+  <label for="shelf-year">Jahr</label>
+  <select name="jahr" id="shelf-year">
+    <option value="" {% if year is none %}selected{% endif %}>Alle Jahre</option>
+    {% for value in years %}<option value="{{ value }}" {% if value == year %}selected{% endif %}>{{ value }}</option>{% endfor %}
+  </select>
+  <label for="shelf-genre">Genre</label>
+  <select name="genre" id="shelf-genre">
+    <option value="">Alle Genres</option>
+    {% for key, label in genres %}<option value="{{ key }}" {% if key == selected_genre %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <button class="quiet">Anzeigen</button>
+  <strong>{{ books|length }} {{ 'gelesenes Buch' if books|length == 1 else 'gelesene Bücher' }}</strong>
+</form>
+{% if not guest %}
+  <details class="share panel">
+    <summary>Regal teilen</summary>
+    {% if share %}
+      <label>Leselink <input readonly value="{{ url_for('shared_shelf', token=share.token, _external=true, _scheme='https' if config.SESSION_COOKIE_SECURE else none) }}" data-share></label>
+      <button type="button" class="quiet" data-copy>Link kopieren</button>
+      <span role="status" data-copy-status></span>
+    {% endif %}
+    <form method="post" action="{{ url_for('rotate_share') }}">
+      <input type="hidden" name="csrf" value="{{ csrf() }}">
+      <button>{{ 'Leselink zurücksetzen' if share else 'Leselink erstellen' }}</button>
+    </form>
+  </details>
+{% endif %}
+</div>
+  <div class="shelf-grid" aria-label="Gelesene Bücher">
+    {% for book in books %}
+      <div class="shelf-compartment">
+        {{ button(book) }}
+        {% set ornament = (ornaments|default({})).get(loop.index0) %}
+        {% if ornament %}<span class="decoration {{ ornament }}" aria-hidden="true"></span>{% endif %}
+      </div>
+    {% else %}
+      <p class="shelf-empty">Für diese Auswahl gibt es keine gelesenen Bücher.</p>
+    {% endfor %}
+  </div>
+</div>
+</div>
+{% endblock %}

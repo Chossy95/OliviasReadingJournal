@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "components.html" import image with context %}
+{% block title %}Buchsuche · Olivias Reading Journal{% endblock %}
+{% block content %}
+<h1>Buchsuche</h1>
+<form class="searchbar" method="get">
+  <input type="search" name="q" aria-label="Titel, Autor oder ISBN" placeholder="Titel, Autor oder ISBN" value="{{ q }}" maxlength="200" autofocus required>
+  <button>Buch suchen</button>
+</form>
+{% if manual_url %}<p class="manual-entry"><a class="inline" href="{{ manual_url }}">Buch manuell anlegen</a></p>{% endif %}
+{% if error %}<p class="notice" role="alert">{{ error }}</p>
+{% elif q and not results %}<p>Keine passende Ausgabe gefunden. Versuch es mit einem anderen Titel oder der ISBN.</p>{% endif %}
+<div class="results">
+{% for book in results %}
+  <article class="panel result">
+    {{ image(book) }}
+    <div>
+      <h2>{{ book.title }}</h2><p>{{ book.authors or 'Autor unbekannt' }}</p>
+      <p class="sub">{{ [book.language, (book.pages ~ ' Seiten') if book.pages else '', book.isbn]|select|join(' · ') }}</p>
+      {% if book.existing %}
+        <a href="{{ url_for('edit', book_pk=book.existing.id) }}">{{ 'Bereits auf der Merkliste' if book.existing.status == 'Merkliste' else 'Bereits im Regal' }}</a>
+      {% else %}
+      <details>
+        <summary>Buch auswählen</summary>
+        <form method="post" action="{{ url_for('import_book') }}" class="actions">
+          <input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="q" value="{{ q }}">
+          <input type="hidden" name="selection" value="{{ book.token }}">
+          <button name="status" value="Ungelesen">Im Regal</button>
+          <button class="quiet" name="status" value="Merkliste">Auf Merkliste setzen</button>
+        </form>
+      </details>
+      {% endif %}
+    </div>
+  </article>
+{% endfor %}
+</div>
+{% endblock %}
