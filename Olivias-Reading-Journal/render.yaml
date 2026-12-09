@@ -3,6 +3,7 @@ services:
     name: olivias-reading-journal
     runtime: python
     plan: free
+    rootDir: Olivias-Reading-Journal
     buildCommand: pip install -r requirements.txt
     startCommand: flask --app app init-db && gunicorn app:app
     healthCheckPath: /
